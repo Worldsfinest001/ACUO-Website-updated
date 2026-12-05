@@ -1,29 +1,56 @@
-
 const ids = [
-  'home', 'who', 'how', 'services', 'coaching', 'sprint',
-  'fractional', 'focused', 'about', 'results', 'referrals',
-  'resources', 'book'
+  'home',
+  'who',
+  'how',
+  'services',
+  'coaching',
+  'sprint',
+  'fractional',
+  'focused',
+  'about',
+  'results',
+  'referrals',
+  'resources',
+  'book'
 ];
 
 function route() {
   let id = (location.hash || '#home').slice(1);
-  if (!ids.includes(id)) id = 'home';
 
-  document.querySelectorAll('.page').forEach(p =>
-    p.classList.toggle('active', p.id === id)
-  );
+  if (!ids.includes(id)) {
+    id = 'home';
+  }
 
-  document.getElementById('links').classList.remove('open');
+  document.querySelectorAll('.page').forEach(page => {
+    page.classList.toggle('active', page.id === id);
+  });
+
+  const links = document.getElementById('links');
+
+  if (links) {
+    links.classList.remove('open');
+  }
+
   window.scrollTo(0, 0);
 }
 
 window.addEventListener('hashchange', route);
 
-document.getElementById('menu').onclick = () =>
-  document.getElementById('links').classList.toggle('open');
+const menu = document.getElementById('menu');
 
-document.getElementById('searchBtn').onclick = () =>
-  document.getElementById('search').classList.toggle('show');
+if (menu) {
+  menu.onclick = () => {
+    document.getElementById('links')?.classList.toggle('open');
+  };
+}
+
+const searchBtn = document.getElementById('searchBtn');
+
+if (searchBtn) {
+  searchBtn.onclick = () => {
+    document.getElementById('search')?.classList.toggle('show');
+  };
+}
 
 const searchPages = [
   ['Home', 'home'],
@@ -41,54 +68,79 @@ const searchPages = [
   ['Book a Fit Call', 'book']
 ];
 
-document.getElementById('searchInput').oninput = e => {
-  let q = e.target.value.toLowerCase();
-  let hits = searchPages.filter(x =>
-    x[0].toLowerCase().includes(q)
-  );
+const searchInput = document.getElementById('searchInput');
 
-  document.getElementById('searchResults').innerHTML = q
-    ? (hits.length
-        ? hits.map(x =>
-            `<a style="display:block;padding:6px 0;color:#007EA0" href="#${x[1]}">${x[0]} →</a>`
-          ).join('')
-        : 'No matching page found.')
-    : 'Try “coaching”, “focused support” or “leadership”.';
-};
+if (searchInput) {
+  searchInput.oninput = event => {
+    const query = event.target.value.toLowerCase();
 
-document.querySelectorAll('.acc button').forEach(b =>
-  b.onclick = () => b.parentElement.classList.toggle('open')
-);
-
-document.querySelectorAll('.tab').forEach(b =>
-  b.onclick = () => {
-    document.querySelectorAll('.tab').forEach(t =>
-      t.classList.remove('on')
+    const matches = searchPages.filter(page =>
+      page[0].toLowerCase().includes(query)
     );
 
-    b.classList.add('on');
+    const results = document.getElementById('searchResults');
 
-    let f = b.dataset.filter;
+    if (!results) return;
 
-    document.querySelectorAll('.resource').forEach(c =>
-      c.classList.toggle(
+    results.innerHTML = query
+      ? (
+          matches.length
+            ? matches.map(page =>
+                `<a style="display:block;padding:6px 0;color:#007EA0" href="#${page[1]}">${page[0]} →</a>`
+              ).join('')
+            : 'No matching page found.'
+        )
+      : 'Try “coaching”, “focused support” or “leadership”.';
+  };
+}
+
+// Accordion functionality
+document.querySelectorAll('.acc button').forEach(button => {
+  button.onclick = () => {
+    button.parentElement.classList.toggle('open');
+  };
+});
+
+// Resources filtering
+document.querySelectorAll('.tab').forEach(button => {
+  button.onclick = () => {
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.classList.remove('on');
+    });
+
+    button.classList.add('on');
+
+    const filter = button.dataset.filter;
+
+    document.querySelectorAll('.resource').forEach(card => {
+      card.classList.toggle(
         'hide',
-        f !== 'all' && c.dataset.topic !== f
-      )
-    );
-  }
-);
+        filter !== 'all' && card.dataset.topic !== filter
+      );
+    });
+  };
+});
 
-document.getElementById('interest').onsubmit = e => {
-  e.preventDefault();
+// Contact form prototype
+const interestForm = document.getElementById('interest');
 
-  document.getElementById('formMsg').textContent =
-    'Thank you. This prototype does not transmit information. Connect an approved secure form service before launch.';
-};
+if (interestForm) {
+  interestForm.onsubmit = event => {
+    event.preventDefault();
 
+    const message = document.getElementById('formMsg');
+
+    if (message) {
+      message.textContent =
+        'Thank you. This prototype does not transmit information. Connect an approved secure form service before launch.';
+    }
+  };
+}
+
+// Initial page routing
 route();
 
-// Swipeable homepage testimonials with accessible previous/next controls.
+// Homepage testimonial carousel
 const testimonialTrack = document.getElementById('testimonialTrack');
 
 if (testimonialTrack) {
@@ -97,58 +149,78 @@ if (testimonialTrack) {
   ];
 
   const testimonialDots = document.getElementById('testimonialDots');
-  const prev = document.getElementById('testimonialPrev');
-  const next = document.getElementById('testimonialNext');
+  const previousButton = document.getElementById('testimonialPrev');
+  const nextButton = document.getElementById('testimonialNext');
 
   let activeTestimonial = 0;
+  let scrollTimer;
 
-  const stepWidth = () =>
-    testimonialTrack.clientWidth +
-    (parseFloat(getComputedStyle(testimonialTrack).gap) || 0);
+  const getStepWidth = () => {
+    const gap = parseFloat(
+      getComputedStyle(testimonialTrack).gap
+    ) || 0;
 
-  const updateDots = () =>
-    [...testimonialDots.children].forEach((dot, i) => {
-      dot.classList.toggle('active', i === activeTestimonial);
-      dot.setAttribute(
-        'aria-current',
-        i === activeTestimonial ? 'true' : 'false'
-      );
+    return testimonialTrack.clientWidth + gap;
+  };
+
+  const updateDots = () => {
+    if (!testimonialDots) return;
+
+    [...testimonialDots.children].forEach((dot, index) => {
+      const active = index === activeTestimonial;
+
+      dot.classList.toggle('active', active);
+      dot.setAttribute('aria-current', active ? 'true' : 'false');
     });
+  };
 
   const goToTestimonial = index => {
+    if (!testimonialCards.length) return;
+
     activeTestimonial =
       (index + testimonialCards.length) % testimonialCards.length;
 
     testimonialTrack.scrollTo({
-      left: activeTestimonial * stepWidth(),
+      left: activeTestimonial * getStepWidth(),
       behavior: 'smooth'
     });
 
     updateDots();
   };
 
-  testimonialCards.forEach((card, i) => {
-    const dot = document.createElement('button');
+  if (testimonialDots) {
+    testimonialCards.forEach((card, index) => {
+      const dot = document.createElement('button');
 
-    dot.type = 'button';
-    dot.className = 'testimonial-dot' + (i === 0 ? ' active' : '');
-    dot.setAttribute('aria-label', `Show testimonial ${i + 1}`);
-    dot.setAttribute('aria-current', i === 0 ? 'true' : 'false');
+      dot.type = 'button';
+      dot.className =
+        'testimonial-dot' + (index === 0 ? ' active' : '');
 
-    dot.addEventListener('click', () => goToTestimonial(i));
+      dot.setAttribute(
+        'aria-label',
+        `Show testimonial ${index + 1}`
+      );
 
-    testimonialDots.appendChild(dot);
+      dot.setAttribute(
+        'aria-current',
+        index === 0 ? 'true' : 'false'
+      );
+
+      dot.addEventListener('click', () => {
+        goToTestimonial(index);
+      });
+
+      testimonialDots.appendChild(dot);
+    });
+  }
+
+  previousButton?.addEventListener('click', () => {
+    goToTestimonial(activeTestimonial - 1);
   });
 
-  prev.addEventListener('click', () =>
-    goToTestimonial(activeTestimonial - 1)
-  );
-
-  next.addEventListener('click', () =>
-    goToTestimonial(activeTestimonial + 1)
-  );
-
-  let scrollTimer;
+  nextButton?.addEventListener('click', () => {
+    goToTestimonial(activeTestimonial + 1);
+  });
 
   testimonialTrack.addEventListener('scroll', () => {
     window.clearTimeout(scrollTimer);
@@ -158,11 +230,144 @@ if (testimonialTrack) {
         0,
         Math.min(
           testimonialCards.length - 1,
-          Math.round(testimonialTrack.scrollLeft / stepWidth())
+          Math.round(
+            testimonialTrack.scrollLeft / getStepWidth()
+          )
         )
       );
 
       updateDots();
     }, 80);
   }, { passive: true });
+}
+
+// Six-testimonial proof strip
+const proofTrack = document.getElementById('proofTrack');
+
+if (proofTrack) {
+  const proofCards = [
+    ...proofTrack.querySelectorAll('.proof-card')
+  ];
+
+  const proofDots = document.getElementById('proofDots');
+  const proofPrev = document.getElementById('proofPrev');
+  const proofNext = document.getElementById('proofNext');
+
+  let activeProof = 0;
+  let proofTimer;
+  let proofScrollTimer;
+
+  const getProofStep = () => {
+    const gap = parseFloat(
+      getComputedStyle(proofTrack).gap
+    ) || 0;
+
+    return proofTrack.clientWidth + gap;
+  };
+
+  const updateProofDots = () => {
+    if (!proofDots) return;
+
+    [...proofDots.children].forEach((dot, index) => {
+      const active = index === activeProof;
+
+      dot.classList.toggle('active', active);
+      dot.setAttribute('aria-current', active ? 'true' : 'false');
+    });
+  };
+
+  const goToProof = index => {
+    if (!proofCards.length) return;
+
+    activeProof =
+      (index + proofCards.length) % proofCards.length;
+
+    proofTrack.scrollTo({
+      left: activeProof * getProofStep(),
+      behavior: 'smooth'
+    });
+
+    updateProofDots();
+  };
+
+  if (proofDots) {
+    proofCards.forEach((card, index) => {
+      const dot = document.createElement('button');
+
+      dot.type = 'button';
+      dot.className =
+        'proof-dot' + (index === 0 ? ' active' : '');
+
+      dot.setAttribute(
+        'aria-label',
+        `Show review ${index + 1}`
+      );
+
+      dot.setAttribute(
+        'aria-current',
+        index === 0 ? 'true' : 'false'
+      );
+
+      dot.addEventListener('click', () => {
+        goToProof(index);
+      });
+
+      proofDots.appendChild(dot);
+    });
+  }
+
+  proofPrev?.addEventListener('click', () => {
+    goToProof(activeProof - 1);
+  });
+
+  proofNext?.addEventListener('click', () => {
+    goToProof(activeProof + 1);
+  });
+
+  proofTrack.addEventListener('scroll', () => {
+    window.clearTimeout(proofScrollTimer);
+
+    proofScrollTimer = window.setTimeout(() => {
+      activeProof = Math.max(
+        0,
+        Math.min(
+          proofCards.length - 1,
+          Math.round(
+            proofTrack.scrollLeft / getProofStep()
+          )
+        )
+      );
+
+      updateProofDots();
+    }, 80);
+  }, { passive: true });
+
+  // Automatic rotation
+  const startProofRotation = () => {
+    window.clearInterval(proofTimer);
+
+    proofTimer = window.setInterval(() => {
+      goToProof(activeProof + 1);
+    }, 6000);
+  };
+
+  const stopProofRotation = () => {
+    window.clearInterval(proofTimer);
+  };
+
+  startProofRotation();
+
+  proofTrack.addEventListener('mouseenter', stopProofRotation);
+  proofTrack.addEventListener('mouseleave', startProofRotation);
+
+  proofTrack.addEventListener('touchstart', stopProofRotation, {
+    passive: true
+  });
+
+  proofTrack.addEventListener('touchend', startProofRotation, {
+    passive: true
+  });
+
+  proofPrev?.addEventListener('click', startProofRotation);
+  proofNext?.addEventListener('click', startProofRotation);
 }
