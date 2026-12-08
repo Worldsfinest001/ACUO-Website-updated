@@ -52,17 +52,10 @@
 
 
 /* How We Work: discovery, first-year rhythm and ownership handoff */
-.how-work-details{background:var(--ink);color:#e7f0f4;padding-top:54px;padding-bottom:64px}
-.how-work-details-inner{display:grid;gap:20px}
-.how-work-detail-card{background:#f5f7f9;border:0;border-left:4px solid var(--teal);border-radius:0;padding:24px 26px;color:#334650;box-shadow:none}
-.how-work-detail-card .eyebrow{color:#008db4;font-size:16px;letter-spacing:0;margin-bottom:8px}
-.how-work-detail-card h2{font-size:clamp(20px,2.2vw,25px);color:var(--navy);margin:0 0 12px}
-.how-work-detail-card p{font-size:16px;line-height:1.55;color:#334650;margin:0 0 12px}
-.how-work-detail-card p:last-child{margin-bottom:0}
-.how-work-detail-card .detail-callout{background:#eaf3f8;border-left:4px solid var(--teal);padding:12px 15px}
-.how-work-detail-card strong{color:var(--navy)}
+.how-work-detail-section .headcopy{max-width:900px;margin-bottom:0}
+.how-work-detail-section .headcopy p{font-size:17px;line-height:1.8}
+.how-work-detail-section .headcopy strong{color:var(--navy)}
 .detail-divider{color:var(--teal);font-weight:700;padding:0 3px}
-@media(max-width:740px){.how-work-detail-card{padding:19px 17px}.how-work-detail-card p{font-size:15px}}
 
 
 /* Editorial service pages: spacious, structured and easy to scan */
